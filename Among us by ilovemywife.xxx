@@ -1,0 +1,441 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Remotes = ReplicatedStorage.Events
+local lplr = Players.LocalPlayer
+
+------------------
+-- GUI
+------------------
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ColorWheelGUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = game:GetService("CoreGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(280, 130)
+frame.Position = UDim2.fromScale(0.5, 0.1)
+frame.AnchorPoint = Vector2.new(0.5, 0)
+frame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 14)
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 24)
+title.Position = UDim2.fromOffset(0, 6)
+title.BackgroundTransparency = 1
+title.Text = "ilovemywife.xxx"
+title.TextColor3 = Color3.fromRGB(220, 220, 220)
+title.TextSize = 13
+title.Font = Enum.Font.GothamBold
+
+-- Color button (left)
+local colorBtn = Instance.new("TextButton", frame)
+colorBtn.Size = UDim2.fromOffset(48, 48)
+colorBtn.Position = UDim2.new(0.17, -24, 0, 35)
+colorBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+colorBtn.BorderSizePixel = 0
+colorBtn.Text = ""
+colorBtn.AutoButtonColor = false
+colorBtn.Parent = frame
+
+Instance.new("UICorner", colorBtn).CornerRadius = UDim.new(1, 0)
+
+local colorLabel = Instance.new("TextLabel", frame)
+colorLabel.Size = UDim2.new(0.33, 0, 0, 16)
+colorLabel.Position = UDim2.new(0, 0, 0, 88)
+colorLabel.BackgroundTransparency = 1
+colorLabel.Text = "tap circle"
+colorLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+colorLabel.TextSize = 11
+colorLabel.Font = Enum.Font.Gotham
+
+-- ESP button (middle)
+local espBtn = Instance.new("TextButton", frame)
+espBtn.Size = UDim2.fromOffset(48, 48)
+espBtn.Position = UDim2.new(0.5, -24, 0, 35)
+espBtn.BackgroundColor3 = Color3.fromRGB(100, 220, 100)
+espBtn.BorderSizePixel = 0
+espBtn.Text = ""
+espBtn.AutoButtonColor = false
+espBtn.Parent = frame
+
+Instance.new("UICorner", espBtn).CornerRadius = UDim.new(1, 0)
+
+local espLabel = Instance.new("TextLabel", frame)
+espLabel.Size = UDim2.new(0.33, 0, 0, 16)
+espLabel.Position = UDim2.new(0.33, 0, 0, 88)
+espLabel.BackgroundTransparency = 1
+espLabel.Text = "esp off"
+espLabel.TextColor3 = Color3.fromRGB(100, 220, 100)
+espLabel.TextSize = 11
+espLabel.Font = Enum.Font.Gotham
+
+-- Alert button (right)
+local alertBtn = Instance.new("TextButton", frame)
+alertBtn.Size = UDim2.fromOffset(48, 48)
+alertBtn.Position = UDim2.new(0.83, -24, 0, 35)
+alertBtn.BackgroundColor3 = Color3.fromRGB(255, 165, 0)
+alertBtn.BorderSizePixel = 0
+alertBtn.Text = ""
+alertBtn.AutoButtonColor = false
+alertBtn.Parent = frame
+
+Instance.new("UICorner", alertBtn).CornerRadius = UDim.new(1, 0)
+
+local alertLabel = Instance.new("TextLabel", frame)
+alertLabel.Size = UDim2.new(0.33, 0, 0, 16)
+alertLabel.Position = UDim2.new(0.66, 0, 0, 88)
+alertLabel.BackgroundTransparency = 1
+alertLabel.Text = "alert off"
+alertLabel.TextColor3 = Color3.fromRGB(255, 165, 0)
+alertLabel.TextSize = 11
+alertLabel.Font = Enum.Font.Gotham
+
+------------------
+-- NOTIFICATION
+------------------
+
+local notif = Instance.new("Frame")
+notif.Size = UDim2.fromOffset(240, 55)
+notif.Position = UDim2.fromScale(0.5, 0)
+notif.AnchorPoint = Vector2.new(0.5, 0)
+notif.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+notif.BorderSizePixel = 0
+notif.BackgroundTransparency = 1
+notif.Parent = screenGui
+
+Instance.new("UICorner", notif).CornerRadius = UDim.new(0, 10)
+
+local notifTitle = Instance.new("TextLabel", notif)
+notifTitle.Size = UDim2.new(1, -10, 0, 20)
+notifTitle.Position = UDim2.fromOffset(10, 5)
+notifTitle.BackgroundTransparency = 1
+notifTitle.Text = "🔴 Imposter Alert"
+notifTitle.TextColor3 = Color3.fromRGB(255, 80, 80)
+notifTitle.TextSize = 12
+notifTitle.Font = Enum.Font.GothamBold
+notifTitle.TextXAlignment = Enum.TextXAlignment.Left
+notifTitle.TextTransparency = 1
+
+local notifBody = Instance.new("TextLabel", notif)
+notifBody.Size = UDim2.new(1, -10, 0, 20)
+notifBody.Position = UDim2.fromOffset(10, 28)
+notifBody.BackgroundTransparency = 1
+notifBody.Text = ""
+notifBody.TextColor3 = Color3.fromRGB(220, 220, 220)
+notifBody.TextSize = 11
+notifBody.Font = Enum.Font.Gotham
+notifBody.TextXAlignment = Enum.TextXAlignment.Left
+notifBody.TextTransparency = 1
+
+local function showNotif(name, color)
+    notifBody.Text = "Sus: " .. name .. " | Color: " .. color
+    -- fade in
+    TweenService:Create(notif, TweenInfo.new(0.3), {BackgroundTransparency = 0}):Play()
+    TweenService:Create(notifTitle, TweenInfo.new(0.3), {TextTransparency = 0}):Play()
+    TweenService:Create(notifBody, TweenInfo.new(0.3), {TextTransparency = 0}):Play()
+    -- fade out after 5 seconds
+    task.delay(5, function()
+        TweenService:Create(notif, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
+        TweenService:Create(notifTitle, TweenInfo.new(0.5), {TextTransparency = 1}):Play()
+        TweenService:Create(notifBody, TweenInfo.new(0.5), {TextTransparency = 1}):Play()
+    end)
+end
+
+------------------
+-- DRAG
+------------------
+
+local dragging = false
+local dragStart, frameStart
+
+frame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        frameStart = frame.Position
+    end
+end)
+
+frame.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.Touch then
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(
+            frameStart.X.Scale,
+            frameStart.X.Offset + delta.X,
+            frameStart.Y.Scale,
+            frameStart.Y.Offset + delta.Y
+        )
+    end
+end)
+
+frame.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+------------------
+-- COLOR LOGIC
+------------------
+
+local colorList = {}
+local colorsLoaded = false
+
+local function loadColors()
+    if colorsLoaded then return end
+    local ok, children = pcall(function()
+        return ReplicatedStorage.CharacterItems.Colors:GetChildren()
+    end)
+    if ok then
+        for _, v in next, children do
+            if v:IsA('Color3Value') then
+                table.insert(colorList, {name = v.Name, value = v.Value})
+            end
+        end
+        colorsLoaded = true
+    end
+end
+
+local function getAvailable()
+    local usedColors = {}
+    local ok, chars = pcall(function() return Remotes.GetCharacters:InvokeServer() end)
+    if ok then
+        for _, v in next, chars do
+            if v.LookData and v.LookData.Color then
+                usedColors[v.LookData.Color] = true
+            end
+        end
+    end
+    local available = {}
+    for _, colorData in ipairs(colorList) do
+        if not usedColors[colorData.name] then
+            table.insert(available, colorData)
+        end
+    end
+    return available
+end
+
+------------------
+-- COLOR CLICK
+------------------
+
+local currentIndex = 0
+
+colorBtn.MouseButton1Click:Connect(function()
+    loadColors()
+    local available = getAvailable()
+
+    if #available == 0 then
+        colorLabel.Text = "no colors left!"
+        colorLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
+        return
+    end
+
+    currentIndex = (currentIndex % #available) + 1
+    local chosen = available[currentIndex]
+
+    colorBtn.BackgroundColor3 = chosen.value
+    colorLabel.Text = chosen.name
+    colorLabel.TextColor3 = chosen.value
+
+    local t1 = TweenService:Create(colorBtn,
+        TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Size = UDim2.fromOffset(38, 38), Position = UDim2.new(0.17, -19, 0, 40)}
+    )
+    t1:Play()
+    t1.Completed:Connect(function()
+        TweenService:Create(colorBtn,
+            TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+            {Size = UDim2.fromOffset(48, 48), Position = UDim2.new(0.17, -24, 0, 35)}
+        ):Play()
+    end)
+
+    pcall(function() Remotes.RequestColor:InvokeServer(chosen.name) end)
+end)
+
+------------------
+-- ESP LOGIC
+------------------
+
+local playerParts = {}
+local doingEsp = nil
+local espEnabled = false
+
+local function plrHighlights()
+    while task.wait() do
+        local ok, s = pcall(function() return Remotes.GetCharacters:InvokeServer() end)
+        if ok and s then
+            local seen = {}
+
+            for user, data in next, s do
+                if data and user ~= lplr.Name and data.Alive and data.Position then
+                    seen[user] = true
+                    local pos = data.Position
+                    local part = playerParts[user]
+
+                    if not part then
+                        part = Instance.new("Part")
+                        part.Anchored = true
+                        part.CanCollide = false
+                        part.Size = Vector3.new(3, 4, 3)
+                        part.Color = Color3.fromRGB(119, 255, 114)
+                        part.Transparency = 0
+                        part.Material = Enum.Material.Neon
+                        part.Parent = workspace
+
+                        local clrShould = ReplicatedStorage.CharacterItems.Colors:FindFirstChild(data.LookData.Color)
+
+                        local highlight = Instance.new("Highlight")
+                        highlight.Adornee = part
+                        highlight.OutlineColor = clrShould and clrShould.Value or Color3.fromRGB(103, 92, 255)
+                        highlight.OutlineTransparency = 0
+                        highlight.FillColor = clrShould and clrShould.Value or Color3.fromRGB(103, 92, 255)
+                        highlight.FillTransparency = 0.3
+                        highlight.Parent = part
+
+                        playerParts[user] = part
+                    end
+
+                    part.Position = pos
+                end
+            end
+
+            for user, part in pairs(playerParts) do
+                if not seen[user] then
+                    if part and part.Parent then part:Destroy() end
+                    playerParts[user] = nil
+                end
+            end
+        end
+    end
+end
+
+------------------
+-- ESP CLICK
+------------------
+
+espBtn.MouseButton1Click:Connect(function()
+    espEnabled = not espEnabled
+
+    if espEnabled then
+        espBtn.BackgroundColor3 = Color3.fromRGB(220, 60, 60)
+        espLabel.Text = "esp on"
+        espLabel.TextColor3 = Color3.fromRGB(220, 60, 60)
+        doingEsp = task.spawn(plrHighlights)
+    else
+        espBtn.BackgroundColor3 = Color3.fromRGB(100, 220, 100)
+        espLabel.Text = "esp off"
+        espLabel.TextColor3 = Color3.fromRGB(100, 220, 100)
+        for i, v in next, playerParts do
+            if v and v.Parent then v:Destroy() end
+            playerParts[i] = nil
+        end
+        if doingEsp then
+            task.cancel(doingEsp)
+            doingEsp = nil
+        end
+    end
+
+    local t1 = TweenService:Create(espBtn,
+        TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Size = UDim2.fromOffset(38, 38), Position = UDim2.new(0.5, -19, 0, 40)}
+    )
+    t1:Play()
+    t1.Completed:Connect(function()
+        TweenService:Create(espBtn,
+            TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+            {Size = UDim2.fromOffset(48, 48), Position = UDim2.new(0.5, -24, 0, 35)}
+        ):Play()
+    end)
+end)
+
+------------------
+-- ALERT LOGIC
+------------------
+
+local alertEnabled = false
+local positionHistory = {}
+local snapshotTask = nil
+
+local function startSnapshot()
+    while task.wait(0.5) do
+        local ok, chars = pcall(function() return Remotes.GetCharacters:InvokeServer() end)
+        if ok and chars then
+            for name, data in next, chars do
+                if data.Alive and data.Position then
+                    positionHistory[name] = data.Position
+                end
+            end
+        end
+    end
+end
+
+workspace.DeadBodies.ChildAdded:Connect(function(deadBody)
+    if not alertEnabled then return end
+    task.defer(function()
+        local bodyPos = deadBody.Main and deadBody.Main.Position or deadBody.Position
+        local closest, closestDist, closestColor = nil, math.huge, "Unknown"
+
+        for name, pos in next, positionHistory do
+            if name ~= deadBody.Name and name ~= lplr.Name then
+                local dist = (pos - bodyPos).Magnitude
+                if dist < closestDist then
+                    closestDist = dist
+                    closest = name
+                    -- get their color
+                    local ok, chars = pcall(function() return Remotes.GetCharacters:InvokeServer() end)
+                    if ok and chars and chars[name] and chars[name].LookData then
+                        closestColor = chars[name].LookData.Color or "Unknown"
+                    end
+                end
+            end
+        end
+
+        if closest then
+            showNotif(closest, closestColor)
+        end
+    end)
+end)
+
+------------------
+-- ALERT CLICK
+------------------
+
+alertBtn.MouseButton1Click:Connect(function()
+    alertEnabled = not alertEnabled
+
+    if alertEnabled then
+        alertBtn.BackgroundColor3 = Color3.fromRGB(220, 60, 60)
+        alertLabel.Text = "alert on"
+        alertLabel.TextColor3 = Color3.fromRGB(220, 60, 60)
+        if not snapshotTask then
+            snapshotTask = task.spawn(startSnapshot)
+        end
+    else
+        alertBtn.BackgroundColor3 = Color3.fromRGB(255, 165, 0)
+        alertLabel.Text = "alert off"
+        alertLabel.TextColor3 = Color3.fromRGB(255, 165, 0)
+        if snapshotTask then
+            task.cancel(snapshotTask)
+            snapshotTask = nil
+        end
+        positionHistory = {}
+    end
+
+    local t1 = TweenService:Create(alertBtn,
+        TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Size = UDim2.fromOffset(38, 38), Position = UDim2.new(0.83, -19, 0, 40)}
+    )
+    t1:Play()
+    t1.Completed:Connect(function()
+        TweenService:Create(alertBtn,
+            TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+            {Size = UDim2.fromOffset(48, 48), Position = UDim2.new(0.83, -24, 0, 35)}
+        ):Play()
+    end)
+end)
