@@ -1,5 +1,3 @@
-
-
 ------------------
 -- LOADING SCREEN
 ------------------
@@ -70,6 +68,17 @@ local Remotes = ReplicatedStorage.Events
 local lplr = Players.LocalPlayer
 
 ------------------
+-- VARIABLES
+------------------
+
+local playerParts = {}
+local doingEsp = nil
+local espEnabled = false
+local alertEnabled = false
+local positionHistory = {}
+local snapshotTask = nil
+
+------------------
 -- GUI
 ------------------
 
@@ -96,6 +105,53 @@ title.Text = "ilovemywife.xxx"
 title.TextColor3 = Color3.fromRGB(220, 220, 220)
 title.TextSize = 13
 title.Font = Enum.Font.GothamBold
+
+------------------
+-- MINIMIZE & CLOSE BUTTONS
+------------------
+
+local minBtn = Instance.new("TextButton", frame)
+minBtn.Size = UDim2.fromOffset(18, 18)
+minBtn.Position = UDim2.new(0, 6, 0, 5)
+minBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+minBtn.BorderSizePixel = 0
+minBtn.Text = "-"
+minBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+minBtn.TextSize = 14
+minBtn.Font = Enum.Font.GothamBold
+minBtn.AutoButtonColor = false
+minBtn.Parent = frame
+
+Instance.new("UICorner", minBtn).CornerRadius = UDim.new(1, 0)
+
+local closeBtn = Instance.new("TextButton", frame)
+closeBtn.Size = UDim2.fromOffset(18, 18)
+closeBtn.Position = UDim2.new(0, 28, 0, 5)
+closeBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+closeBtn.BorderSizePixel = 0
+closeBtn.Text = "×"
+closeBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+closeBtn.TextSize = 14
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.AutoButtonColor = false
+closeBtn.Parent = frame
+
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(1, 0)
+
+-- Mini icon
+local miniIcon = Instance.new("TextButton", screenGui)
+miniIcon.Size = UDim2.fromOffset(48, 48)
+miniIcon.Position = UDim2.fromScale(0.5, 0.1)
+miniIcon.AnchorPoint = Vector2.new(0.5, 0)
+miniIcon.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+miniIcon.BorderSizePixel = 0
+miniIcon.Text = "⚙️"
+miniIcon.TextSize = 24
+miniIcon.AutoButtonColor = false
+miniIcon.Visible = false
+miniIcon.Parent = screenGui
+
+Instance.new("UICorner", miniIcon).CornerRadius = UDim.new(1, 0)
 
 -- Color button (left)
 local colorBtn = Instance.new("TextButton", frame)
@@ -210,7 +266,7 @@ local function showNotif(name, color)
 end
 
 ------------------
--- DRAG
+-- DRAG (frame)
 ------------------
 
 local dragging = false
@@ -241,6 +297,82 @@ frame.InputEnded:Connect(function(input)
         dragging = false
     end
 end)
+
+------------------
+-- DRAG (miniIcon)
+------------------
+
+local miniDragging = false
+local miniDragStart, miniIconStart
+local miniMoved = false
+
+miniIcon.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch then
+        miniDragging = true
+        miniMoved = false
+        miniDragStart = input.Position
+        miniIconStart = miniIcon.Position
+    end
+end)
+
+miniIcon.InputChanged:Connect(function(input)
+    if miniDragging and input.UserInputType == Enum.UserInputType.Touch then
+        local delta = input.Position - miniDragStart
+        if math.abs(delta.X) > 5 or math.abs(delta.Y) > 5 then
+            miniMoved = true
+        end
+        miniIcon.Position = UDim2.new(
+            miniIconStart.X.Scale,
+            miniIconStart.X.Offset + delta.X,
+            miniIconStart.Y.Scale,
+            miniIconStart.Y.Offset + delta.Y
+        )
+    end
+end)
+
+miniIcon.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch then
+        miniDragging = false
+        if not miniMoved then
+            miniIcon.Visible = false
+            frame.Visible = true
+        end
+        miniMoved = false
+    end
+end)
+
+------------------
+-- MINIMIZE CLICK
+------------------
+
+minBtn.MouseButton1Click:Connect(function()
+    frame.Visible = false
+    miniIcon.Visible = true
+    miniIcon.Position = frame.Position
+end)
+
+------------------
+-- CLOSE CLICK
+------------------
+
+local function cleanupAll()
+    if doingEsp then
+        task.cancel(doingEsp)
+        doingEsp = nil
+    end
+    for i, v in next, playerParts do
+        if v and v.Parent then v:Destroy() end
+        playerParts[i] = nil
+    end
+    if snapshotTask then
+        task.cancel(snapshotTask)
+        snapshotTask = nil
+    end
+    positionHistory = {}
+    screenGui:Destroy()
+end
+
+closeBtn.MouseButton1Click:Connect(cleanupAll)
 
 ------------------
 -- COLOR LOGIC
@@ -324,10 +456,6 @@ end)
 ------------------
 -- ESP LOGIC
 ------------------
-
-local playerParts = {}
-local doingEsp = nil
-local espEnabled = false
 
 local function plrHighlights()
     while task.wait() do
@@ -420,10 +548,6 @@ end)
 ------------------
 -- ALERT LOGIC
 ------------------
-
-local alertEnabled = false
-local positionHistory = {}
-local snapshotTask = nil
 
 local function startSnapshot()
     while task.wait(0.5) do
